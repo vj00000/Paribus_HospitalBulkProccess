@@ -1,0 +1,22 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: "8000"
+      UPSTREAM_BASE_URL: "${UPSTREAM_BASE_URL:-https://hospital-directory.onrender.com}"
+      CONNECT_TIMEOUT_SECONDS: "${CONNECT_TIMEOUT_SECONDS:-30.0}"
+      REQUEST_TIMEOUT_SECONDS: "${REQUEST_TIMEOUT_SECONDS:-60.0}"
+      MAX_RETRIES: "${MAX_RETRIES:-3}"
+      CONCURRENCY_LIMIT: "${CONCURRENCY_LIMIT:-5}"
+      MAX_CSV_ROWS: "${MAX_CSV_ROWS:-20}"
+      MAX_UPLOAD_BYTES: "${MAX_UPLOAD_BYTES:-1048576}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

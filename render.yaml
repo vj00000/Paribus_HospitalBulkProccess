@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: hospital-bulk-processor
+    runtime: python
+    plan: free
+    buildCommand: pip install .
+    # Single worker is required because batch state is stored in memory.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: UPSTREAM_BASE_URL
+        value: https://hospital-directory.onrender.com
+      - key: CONNECT_TIMEOUT_SECONDS
+        value: "30.0"
+      - key: REQUEST_TIMEOUT_SECONDS
+        value: "60.0"
+      - key: MAX_RETRIES
+        value: "3"
+      - key: CONCURRENCY_LIMIT
+        value: "5"
+      - key: MAX_CSV_ROWS
+        value: "20"
+      - key: MAX_UPLOAD_BYTES
+        value: "1048576"

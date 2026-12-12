@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Bulk Processing System</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --secondary-bg: #f1f5f9;
+      --secondary-hover: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --error-bg: #fef2f2;
+      --error-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.925rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .nav-links a:hover {
+      background: var(--secondary-bg);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 1.75rem 1rem;
+      text-align: center;
+      background: #fcfcfd;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: #f0fdfa;
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    .dropzone-main {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .dropzone-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: var(--secondary-bg);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    button, .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--secondary-bg);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--secondary-hover);
+    }
+
+    .alert {
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .alert-success { background: var(--success-bg); color: var(--success-text); }
+    .alert-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .alert-error { background: var(--error-bg); color: var(--error-text); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      background: #f8fafc;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .metric-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--secondary-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-created_and_activated { background: var(--success-bg); color: var(--success-text); }
+    .badge-created_pending_activation { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-pending { background: var(--secondary-bg); color: var(--muted); }
+    .badge-failed { background: var(--error-bg); color: var(--error-text); }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Hospital Bulk Processing System</h1>
+        <p class="subtitle">Upload up to 20 hospitals via CSV (<code>name,address,phone</code>) to validate, create, and activate batches.</p>
+      </div>
+      <div class="nav-links">
+        <a href="/sample.csv" download="sample_hospitals.csv">Download Sample CSV</a>
+        <a href="/docs" target="_blank" rel="noopener">API Docs</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">1. Select CSV File</h2>
+        <a class="btn-link btn-secondary" href="/sample.csv" download="sample_hospitals.csv">
+          Download Sample CSV
+        </a>
+      </div>
+
+      <label class="dropzone" id="dropzone" for="csvFile">
+        <input id="csvFile" type="file" accept=".csv,text/csv" />
+        <div class="dropzone-main">Click to choose a CSV file, or drag and drop here</div>
+        <div class="dropzone-sub">Header: <code>name,address,phone</code> (phone optional, max 20 rows, UTF-8)</div>
+        <div id="filePill" class="file-pill hidden"></div>
+      </label>
+
+      <div class="controls">
+        <label class="checkbox-label">
+          <input type="checkbox" id="backgroundMode" />
+          <span>Run in background (<code>?background=true</code> &amp; live polling)</span>
+        </label>
+
+        <div class="btn-group">
+          <button type="button" id="validateBtn" class="btn-secondary" disabled>Validate CSV</button>
+          <button type="button" id="submitBtn" class="btn-primary" disabled>Submit Batch</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="validationCard" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">Validation Result</h2>
+      </div>
+      <div id="validationAlert" class="alert"></div>
+      <div id="validationErrorsWrap" class="hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Field</th>
+              <th>Error</th>
+            </tr>
+          </thead>
+          <tbody id="validationErrorsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="batchCard" class="card hidden">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Batch Processing Result</h2>
+          <div class="subtitle mono" id="batchIdLabel"></div>
+        </div>
+        <button type="button" id="resumeBtn" class="btn-primary hidden">Resume Batch</button>
+      </div>
+
+      <div id="batchAlert" class="alert hidden"></div>
+
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-label">Total</div>
+          <div class="metric-value" id="metricTotal">0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Created</div>
+          <div class="metric-value" id="metricProcessed">0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Failed</div>
+          <div class="metric-value" id="metricFailed">0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Activated</div>
+          <div class="metric-value" id="metricActivated">No</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Time (s)</div>
+          <div class="metric-value" id="metricTime">0.0</div>
+        </div>
+      </div>
+
+      <div id="hospitalsTableWrap" class="hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Hospital ID</th>
+              <th>Name</th>
+              <th>Status</th>
+              <th>Error</th>
+            </tr>
+          </thead>
+          <tbody id="hospitalsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("csvFile");
+    const dropzone = document.getElementById("dropzone");
+    const filePill = document.getElementById("filePill");
+    const validateBtn = document.getElementById("validateBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const backgroundMode = document.getElementById("backgroundMode");
+
+    const validationCard = document.getElementById("validationCard");
+    const validationAlert = document.getElementById("validationAlert");
+    const validationErrorsWrap = document.getElementById("validationErrorsWrap");
+    const validationErrorsBody = document.getElementById("validationErrorsBody");
+
+    const batchCard = document.getElementById("batchCard");
+    const batchIdLabel = document.getElementById("batchIdLabel");
+    const batchAlert = document.getElementById("batchAlert");
+    const progressFill = document.getElementById("progressFill");
+    const hospitalsTableWrap = document.getElementById("hospitalsTableWrap");
+    const hospitalsBody = document.getElementById("hospitalsBody");
+    const resumeBtn = document.getElementById("resumeBtn");
+
+    const metricTotal = document.getElementById("metricTotal");
+    const metricProcessed = document.getElementById("metricProcessed");
+    const metricFailed = document.getElementById("metricFailed");
+    const metricActivated = document.getElementById("metricActivated");
+    const metricTime = document.getElementById("metricTime");
+
+    let selectedFile = null;
+    let currentBatchId = null;
+    let pollTimer = null;
+
+    function stopPolling() {
+      if (pollTimer !== null) {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function setFile(file) {
+      selectedFile = file || null;
+      validateBtn.disabled = !selectedFile;
+      submitBtn.disabled = !selectedFile;
+      if (selectedFile) {
+        filePill.textContent = `${selectedFile.name} (${selectedFile.size} bytes)`;
+        filePill.classList.remove("hidden");
+      } else {
+        filePill.textContent = "";
+        filePill.classList.add("hidden");
+      }
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      setFile(e.target.files[0]);
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("dragover");
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) {
+        setFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function clearElement(el) {
+      while (el.firstChild) {
+        el.removeChild(el.firstChild);
+      }
+    }
+
+    function renderValidation(data) {
+      validationCard.classList.remove("hidden");
+      clearElement(validationErrorsBody);
+
+      if (data.valid) {
+        validationAlert.className = "alert alert-success";
+        validationAlert.textContent = `CSV is valid (${data.valid_rows}/${data.total_rows} rows ready).`;
+        validationErrorsWrap.classList.add("hidden");
+      } else {
+        validationAlert.className = "alert alert-error";
+        validationAlert.textContent = `Validation failed: ${data.errors.length} error(s) across ${data.total_rows} row(s).`;
+        for (const err of data.errors) {
+          const tr = document.createElement("tr");
+          const tdRow = document.createElement("td");
+          tdRow.textContent = err.row === 0 ? "Header/File" : String(err.row);
+          const tdField = document.createElement("td");
+          tdField.textContent = err.field || "—";
+          const tdMsg = document.createElement("td");
+          tdMsg.textContent = err.error;
+          tr.append(tdRow, tdField, tdMsg);
+          validationErrorsBody.appendChild(tr);
+        }
+        validationErrorsWrap.classList.remove("hidden");
+      }
+    }
+
+    function renderBatch(data, isRunning = false) {
+      batchCard.classList.remove("hidden");
+      currentBatchId = data.batch_id;
+      batchIdLabel.textContent = `Batch ID: ${data.batch_id}`;
+
+      const total = data.total_hospitals || 0;
+      const processed = data.processed_hospitals || 0;
+      const failed = data.failed_hospitals || 0;
+      const completed = processed + failed;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      progressFill.style.width = `${pct}%`;
+      metricTotal.textContent = String(total);
+      metricProcessed.textContent = String(processed);
+      metricFailed.textContent = String(failed);
+      metricActivated.textContent = data.batch_activated ? "Yes" : "No";
+      metricTime.textContent = String(data.processing_time_seconds ?? 0);
+
+      const hasPending = (data.hospitals || []).some((h) => h.status === "pending");
+      const stillRunning = isRunning || hasPending;
+
+      if (stillRunning) {
+        batchAlert.className = "alert alert-warn";
+        batchAlert.textContent = `Processing in progress (${completed}/${total} finished)...`;
+        batchAlert.classList.remove("hidden");
+        resumeBtn.classList.add("hidden");
+      } else if (data.batch_activated) {
+        batchAlert.className = "alert alert-success";
+        batchAlert.textContent = `All ${total} hospitals created and batch activated.`;
+        batchAlert.classList.remove("hidden");
+        resumeBtn.classList.add("hidden");
+      } else {
+        batchAlert.className = "alert alert-warn";
+        batchAlert.textContent = data.error
+          ? data.error
+          : `Batch incomplete (${failed} failed). Created records remain inactive so you can resume.`;
+        batchAlert.classList.remove("hidden");
+        resumeBtn.classList.remove("hidden");
+      }
+
+      clearElement(hospitalsBody);
+      if (data.hospitals && data.hospitals.length > 0) {
+        for (const row of data.hospitals) {
+          const tr = document.createElement("tr");
+
+          const tdRow = document.createElement("td");
+          tdRow.textContent = String(row.row);
+
+          const tdId = document.createElement("td");
+          tdId.textContent = row.hospital_id !== null && row.hospital_id !== undefined ? String(row.hospital_id) : "—";
+
+          const tdName = document.createElement("td");
+          tdName.textContent = row.name;
+
+          const tdStatus = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = `badge badge-${row.status}`;
+          badge.textContent = row.status;
+          tdStatus.appendChild(badge);
+
+          const tdErr = document.createElement("td");
+          tdErr.textContent = row.error || "—";
+
+          tr.append(tdRow, tdId, tdName, tdStatus, tdErr);
+          hospitalsBody.appendChild(tr);
+        }
+        hospitalsTableWrap.classList.remove("hidden");
+      } else {
+        hospitalsTableWrap.classList.add("hidden");
+      }
+    }
+
+    async function parseErrorResponse(resp) {
+      let body = null;
+      try {
+        body = await resp.json();
+      } catch (_) {
+        return `Request failed with HTTP ${resp.status}`;
+      }
+      if (body && body.detail && typeof body.detail === "object" && Array.isArray(body.detail.errors)) {
+        renderValidation(body.detail);
+        return "CSV validation failed. See Validation Result above.";
+      }
+      if (body && typeof body.detail === "string") {
+        return body.detail;
+      }
+      return `Request failed with HTTP ${resp.status}`;
+    }
+
+    async function pollBatch(batchId) {
+      stopPolling();
+      try {
+        const resp = await fetch(`/hospitals/bulk/${batchId}`);
+        if (!resp.ok) {
+          const msg = await parseErrorResponse(resp);
+          batchAlert.className = "alert alert-error";
+          batchAlert.textContent = msg;
+          batchAlert.classList.remove("hidden");
+          return;
+        }
+        const data = await resp.json();
+        const hasPending = (data.hospitals || []).some((h) => h.status === "pending");
+        renderBatch(data, hasPending);
+        if (hasPending) {
+          pollTimer = setTimeout(() => pollBatch(batchId), 500);
+        }
+      } catch (err) {
+        batchAlert.className = "alert alert-error";
+        batchAlert.textContent = `Polling error: ${err.message}`;
+        batchAlert.classList.remove("hidden");
+      }
+    }
+
+    validateBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      validateBtn.disabled = true;
+      validateBtn.textContent = "Validating...";
+      try {
+        const form = new FormData();
+        form.append("file", selectedFile);
+        const resp = await fetch("/hospitals/bulk/validate", { method: "POST", body: form });
+        if (!resp.ok) {
+          const msg = await parseErrorResponse(resp);
+          validationCard.classList.remove("hidden");
+          validationAlert.className = "alert alert-error";
+          validationAlert.textContent = msg;
+          validationErrorsWrap.classList.add("hidden");
+          return;
+        }
+        const data = await resp.json();
+        renderValidation(data);
+      } catch (err) {
+        validationCard.classList.remove("hidden");
+        validationAlert.className = "alert alert-error";
+        validationAlert.textContent = `Validation request failed: ${err.message}`;
+      } finally {
+        validateBtn.disabled = !selectedFile;
+        validateBtn.textContent = "Validate CSV";
+      }
+    });
+
+    submitBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      stopPolling();
+      submitBtn.disabled = true;
+      validateBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+      try {
+        const form = new FormData();
+        form.append("file", selectedFile);
+        const url = backgroundMode.checked ? "/hospitals/bulk?background=true" : "/hospitals/bulk";
+        const resp = await fetch(url, { method: "POST", body: form });
+        if (!resp.ok) {
+          const msg = await parseErrorResponse(resp);
+          batchCard.classList.remove("hidden");
+          batchAlert.className = "alert alert-error";
+          batchAlert.textContent = msg;
+          batchAlert.classList.remove("hidden");
+          return;
+        }
+        const data = await resp.json();
+        if (resp.status === 202) {
+          renderBatch({
+            batch_id: data.batch_id,
+            total_hospitals: data.total_hospitals,
+            processed_hospitals: 0,
+            failed_hospitals: 0,
+            processing_time_seconds: 0,
+            batch_activated: false,
+            hospitals: [],
+          }, true);
+          pollBatch(data.batch_id);
+        } else {
+          renderBatch(data, false);
+        }
+      } catch (err) {
+        batchCard.classList.remove("hidden");
+        batchAlert.className = "alert alert-error";
+        batchAlert.textContent = `Upload failed: ${err.message}`;
+        batchAlert.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = !selectedFile;
+        validateBtn.disabled = !selectedFile;
+        submitBtn.textContent = "Submit Batch";
+      }
+    });
+
+    resumeBtn.addEventListener("click", async () => {
+      if (!currentBatchId) return;
+      stopPolling();
+      resumeBtn.disabled = true;
+      resumeBtn.textContent = "Resuming...";
+      try {
+        const resp = await fetch(`/hospitals/bulk/${currentBatchId}/resume`, { method: "POST" });
+        if (!resp.ok) {
+          const msg = await parseErrorResponse(resp);
+          batchAlert.className = "alert alert-error";
+          batchAlert.textContent = msg;
+          batchAlert.classList.remove("hidden");
+          return;
+        }
+        const data = await resp.json();
+        renderBatch(data, false);
+      } catch (err) {
+        batchAlert.className = "alert alert-error";
+        batchAlert.textContent = `Resume failed: ${err.message}`;
+        batchAlert.classList.remove("hidden");
+      } finally {
+        resumeBtn.disabled = false;
+        resumeBtn.textContent = "Resume Batch";
+      }
+    });
+  </script>
+</body>
+</html>
