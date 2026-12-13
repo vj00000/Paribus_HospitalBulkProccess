@@ -2,6 +2,15 @@
 
 A FastAPI service that accepts CSV hospital uploads, validates them up front, orchestrates concurrent creation against the upstream [Hospital Directory API](https://hospital-directory.onrender.com/docs), reconciles non-idempotent timeouts safely, activates batches atomically on full success, and supports polling and resume for partial failures.
 
+## Live Deployment (Render)
+
+- **Web UI**: https://hospital-bulk-processor-hi7u.onrender.com/
+- **Swagger UI (API Docs)**: https://hospital-bulk-processor-hi7u.onrender.com/docs
+- **Health Check**: https://hospital-bulk-processor-hi7u.onrender.com/health
+- **Sample CSV**: https://hospital-bulk-processor-hi7u.onrender.com/sample.csv
+
+*(Note: Free-tier Render instances sleep after inactivity, so the first request after idle may take ~30–50 seconds to wake up.)*
+
 ---
 
 ## Architecture
@@ -78,10 +87,10 @@ The container runs as a non-root user (`appuser`), honors `$PORT` (default `8000
 
 ## Web UI & API Docs
 
-Once running locally (`http://localhost:8000`):
-- **Web UI**: `http://localhost:8000/` — download the sample CSV, validate files before submitting, upload synchronously or in background mode with live polling, and resume partial batches.
-- **Sample CSV**: `http://localhost:8000/sample.csv`
-- **Swagger UI**: `http://localhost:8000/docs`
+Available both on the [live deployment](https://hospital-bulk-processor-hi7u.onrender.com/) and locally (`http://localhost:8000`):
+- **Web UI**: `/` — download the sample CSV, validate files before submitting, upload synchronously or in background mode with live polling, and resume partial batches.
+- **Sample CSV**: `/sample.csv`
+- **Swagger UI**: `/docs`
 
 ## API Examples (`curl`)
 
